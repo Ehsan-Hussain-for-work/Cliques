@@ -15,12 +15,13 @@ class AddChannelAction extends ChannelAction
     {
         $authUser = $this->request->getAttribute('authUser');
 
+        $addRequest = (array) $this->getFormData();
+
         $creatorId = (int) $authUser['id'];
         if (empty($addRequest) || !\is_array($addRequest)) {
             throw new BadReq($this->request, 'Invalid or missing request body. Please send application/json.');
         }
 
-        $addRequest = (array) $this->getFormData();
 
         $addRequest['adult_gate'] = filter_var(
             $addRequest['adult_gate'] ?? false,

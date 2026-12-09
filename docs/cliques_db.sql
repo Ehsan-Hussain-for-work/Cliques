@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Nov 18, 2026 at 08:40 PM
+-- Generation Time: Dec 03, 2026 at 07:43 PM
 -- Server version: 11.8.5-MariaDB-log
 -- PHP Version: 8.5.1
 
@@ -106,9 +106,9 @@ CREATE TABLE `user_tokens` (
   `id` bigint(20) NOT NULL,
   `user_id` int(11) NOT NULL,
   `token_hash` char(64) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `expires_at` datetime NOT NULL,
-  `revoked_at` datetime DEFAULT NULL
+  `creation_date` datetime NOT NULL DEFAULT current_timestamp(),
+  `expiration_date` datetime NOT NULL,
+  `revoked_date` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --

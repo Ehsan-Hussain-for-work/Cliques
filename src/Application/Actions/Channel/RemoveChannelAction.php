@@ -14,12 +14,12 @@ class RemoveChannelAction extends ChannelAction
 
         $channelId = (int) $this->resolveArg('id');
 
-        if (!$this->channelRepository->isMod($userId, $channelId)) {
-            throw new \Slim\Exception\HttpForbiddenException(
-                $this->request,
-                'Only channel moderators can delete the channel.'
-            );
-        }
+        // if (!$this->channelRepository->isMod($userId, $channelId)) {
+        //     throw new \Slim\Exception\HttpForbiddenException(
+        //         $this->request,
+        //         'Only channel moderators can delete the channel.'
+        //     );
+        // }
 
         $deletion = $this->channelRepository->removeChannel($channelId);
 

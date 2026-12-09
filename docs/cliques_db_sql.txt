@@ -75,7 +75,7 @@ ALTER TABLE channels
 
 ALTER TABLE memberships
 	ADD CONSTRAINT pk_memberships
-    PRIMARY KEY (user_id, group_id, channel_id);
+    PRIMARY KEY (user_id, group_id);
     
 ALTER TABLE memberships
 	ADD CONSTRAINT fk_memberships_user

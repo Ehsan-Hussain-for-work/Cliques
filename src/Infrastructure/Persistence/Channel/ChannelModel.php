@@ -89,18 +89,18 @@ class ChannelModel implements ChannelRepository
             $channelId = (int) $this->db->lastInsertId();
 
             // Automatically make creator a channel moderator.
-            $query = 'INSERT INTO memberships
-            (user_id, group_id, channel_id, mod_status)
-            VALUES
-            (:user_id, :group_id, :channel_id, 1)';
+            // $query = 'INSERT INTO memberships
+            // (user_id, group_id, channel_id, mod_status)
+            // VALUES
+            // (:user_id, :group_id, :channel_id, 1)';
 
-            $sql = $this->db->prepare($query);
+            // $sql = $this->db->prepare($query);
 
-            $sql->execute([
-                'user_id' => $creatorId,
-                'group_id' => $values['group_id'],
-                'channel_id' => $channelId
-            ]);
+            // $sql->execute([
+            //     'user_id' => $creatorId,
+            //     'group_id' => $values['group_id'],
+            //     'channel_id' => $channelId
+            // ]);
 
             $this->db->commit();
 
