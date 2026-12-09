@@ -23,7 +23,7 @@ class UpdateChannelAction extends ChannelAction
         // Make sure the channel exists.
         $this->channelRepository->findIdChannel($channelId);
 
-        // Check moderator permissions.
+        //Check moderator permissions.
         if (!$this->channelRepository->isMod(
             $userId,
             $channelId

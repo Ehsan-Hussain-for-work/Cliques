@@ -89,16 +89,15 @@ class ChannelModel implements ChannelRepository
             $channelId = (int) $this->db->lastInsertId();
 
             // Automatically make creator a channel moderator.
-            $query = 'INSERT INTO memberships
-            (user_id, group_id, channel_id, mod_status)
+            $query = 'INSERT INTO channel_memberships
+            (user_id, channel_id, mod_status)
             VALUES
-            (:user_id, :group_id, :channel_id, 1)';
+            (:user_id, :channel_id, 1)';
 
             $sql = $this->db->prepare($query);
 
             $sql->execute([
                 'user_id' => $creatorId,
-                'group_id' => $values['group_id'],
                 'channel_id' => $channelId
             ]);
 
@@ -135,7 +134,7 @@ class ChannelModel implements ChannelRepository
     public function isMod(int $userId, int $channelId): bool
     {
         $query = 'SELECT 1
-        FROM memberships
+        FROM channel_memberships
         WHERE user_id = :user_id
         AND channel_id = :channel_id
         AND mod_status = 1
@@ -177,19 +176,25 @@ class ChannelModel implements ChannelRepository
     ): bool {
 
         // Retrieve the channel and its parent group's age restrictions.
-        $query = 'SELECT
-                c.group_id,
-                c.adult_gate AS channel_adult_gate,
-                g.adult_gate AS group_adult_gate,
-                (
-                    SELECT user_birthday <=
-                        DATE_SUB(CURDATE(), INTERVAL 18 YEAR)
-                    FROM users
-                    WHERE id = :user_id
-                ) AS is_adult
-              FROM channels c
-              INNER JOIN groups g ON c.group_id = g.id
-              WHERE c.id = :channel_id';
+        $query = 'SELECT c.group_id, 
+        c.adult_gate AS channel_adult_gate, 
+        g.adult_gate AS group_adult_gate, 
+        (
+            SELECT user_birthday <=
+                DATE_SUB(CURDATE(), INTERVAL 18 YEAR)
+            FROM users
+            WHERE id = :user_id
+        ) AS is_adult,
+        (
+            SELECT COUNT(*)
+            FROM group_memberships gm
+            WHERE gm.user_id = :user_id
+            AND gm.group_id = c.group_id
+            AND gm.leave_date IS NULL
+        ) AS group_member 
+        FROM channels c 
+        INNER JOIN groups g ON c.group_id = g.id 
+        WHERE c.id = :channel_id';
 
         $sql = $this->db->prepare($query);
 
@@ -204,6 +209,11 @@ class ChannelModel implements ChannelRepository
             throw new ChannelNotFoundException();
         }
 
+        // Ensure the user belongs to the parent group.
+        if ((int) $channel['group_member'] === 0) {
+            return false;
+        }
+
         // Check both the channel's and parent group's adult_gate.
         $adultGate =
             (int) $channel['channel_adult_gate'] === 1 ||
@@ -214,10 +224,10 @@ class ChannelModel implements ChannelRepository
         }
 
         // Create or reactivate channel membership.
-        $query = 'INSERT INTO memberships
-                (user_id, group_id, channel_id, mod_status)
+        $query = 'INSERT INTO channel_memberships
+                (user_id, channel_id, mod_status)
               VALUES
-                (:user_id, :group_id, :channel_id, 0)
+                (:user_id, :channel_id, 0)
               ON DUPLICATE KEY UPDATE
                 join_date = UTC_TIMESTAMP(),
                 leave_date = NULL';
@@ -226,11 +236,53 @@ class ChannelModel implements ChannelRepository
 
         $sql->execute([
             'user_id' => $userId,
-            'group_id' => $channel['group_id'],
             'channel_id' => $channelId
         ]);
 
         return true;
+    }
+
+    public function leaveChannel(
+        int $userId,
+        int $channelId
+    ): bool {
+
+        // Checks if the user is a group member.
+        $query = 'SELECT user_id, channel_id
+              FROM channel_memberships
+              WHERE user_id = :user_id
+              AND channel_id = :channel_id
+              AND leave_date IS NULL';
+
+        $sql = $this->db->prepare($query);
+
+        $sql->execute([
+            'user_id' => $userId,
+            'channel_id' => $channelId
+        ]);
+
+        $channel = $sql->fetch(PDO::FETCH_ASSOC);
+
+        // Reject users who are not a member.
+        if (!$channel) {
+            return false;
+        }
+
+        // deactivate membership.
+        $query = 'UPDATE channel_memberships
+              SET leave_date = UTC_TIMESTAMP()
+              WHERE user_id = :user_id
+              AND channel_id = :channel_id
+              AND leave_date IS NULL';
+
+        $sql = $this->db->prepare($query);
+
+        $sql->execute([
+            'user_id' => $userId,
+            'channel_id' => $channelId
+        ]);
+
+        return $sql->rowCount() > 0;
     }
 
     private function execute(string $sql, array $params): \PDOStatement

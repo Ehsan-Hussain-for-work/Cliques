@@ -28,10 +28,17 @@ CREATE TABLE channels (
     adult_gate BOOLEAN NOT NULL DEFAULT FALSE
 );
 
-CREATE TABLE memberships (
+CREATE TABLE group_memberships (
 	user_id INT NOT NULL,
     group_id INT NOT NULL,
-    channel_id INT DEFAULT NULL,
+    mod_status BOOLEAN NOT NULL DEFAULT FALSE,
+    join_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    leave_date DATETIME NULL
+);
+
+CREATE TABLE channel_memberships (
+	user_id INT NOT NULL,
+    channel_id INT NOT NULL,
     mod_status BOOLEAN NOT NULL DEFAULT FALSE,
     join_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     leave_date DATETIME NULL
@@ -73,24 +80,34 @@ ALTER TABLE channels
 	ADD CONSTRAINT uq_channels_name
     UNIQUE (name, group_id);
 
-ALTER TABLE memberships
-	ADD CONSTRAINT pk_memberships
-    PRIMARY KEY (user_id, group_id, channel_id);
+ALTER TABLE group_memberships
+	ADD CONSTRAINT pk_gr_memberships
+    PRIMARY KEY (user_id, group_id);
     
-ALTER TABLE memberships
-	ADD CONSTRAINT fk_memberships_user
+ALTER TABLE group_memberships
+	ADD CONSTRAINT fk_gr_memberships_user
     FOREIGN KEY (user_id)
     REFERENCES users(id)
     ON DELETE CASCADE;
     
-ALTER TABLE memberships
-	ADD CONSTRAINT fk_memberships_group
+ALTER TABLE group_memberships
+	ADD CONSTRAINT fk_gr_memberships_group
     FOREIGN KEY (group_id)
     REFERENCES groups(id)
     ON DELETE CASCADE;
+
+ALTER TABLE channel_memberships
+	ADD CONSTRAINT pk_ch_memberships
+    PRIMARY KEY (user_id, channel_id);
     
-ALTER TABLE memberships
-	ADD CONSTRAINT fk_memberships_channel
+ALTER TABLE channel_memberships
+	ADD CONSTRAINT fk_ch_memberships_user
+    FOREIGN KEY (user_id)
+    REFERENCES users(id)
+    ON DELETE CASCADE;
+    
+ALTER TABLE channel_memberships
+	ADD CONSTRAINT fk_ch_memberships_channel
     FOREIGN KEY (channel_id)
     REFERENCES channels(id)
     ON DELETE CASCADE;

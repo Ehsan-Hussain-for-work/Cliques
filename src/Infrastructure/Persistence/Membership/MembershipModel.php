@@ -60,10 +60,10 @@ class MembershipModel implements MembershipRepository
         }
 
         // Create membership.
-        $query = 'INSERT INTO memberships
-        (user_id, group_id, channel_id, mod_status)
+        $query = 'INSERT INTO group_memberships
+        (user_id, group_id, mod_status)
         VALUES
-        (:user_id, :group_id, NULL, 0)';
+        (:user_id, :group_id, 0)';
 
         $sql = $this->db->prepare($query);
 
@@ -115,7 +115,7 @@ class MembershipModel implements MembershipRepository
         }
 
         // Create membership.
-        $query = 'INSERT INTO memberships
+        $query = 'INSERT INTO channel_memberships
         (user_id, group_id, channel_id, mod_status)
         VALUES
         (:user_id, :group_id, :channel_id, 0)';

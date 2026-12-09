@@ -41,5 +41,7 @@ interface GroupRepository
 
     public function joinGroup(int $userId, int $groupId): bool;
 
+    public function leaveGroup(int $userId, int $groupId): bool;
+
     public function page(array $query): array;
 }
