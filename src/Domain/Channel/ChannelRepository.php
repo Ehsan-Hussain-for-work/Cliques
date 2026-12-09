@@ -53,6 +53,11 @@ interface ChannelRepository
         int $channelId
     ): bool;
 
+    public function leaveChannel(
+        int $userId,
+        int $channelId
+    ): bool;
+
     /**
      * @return array
      */

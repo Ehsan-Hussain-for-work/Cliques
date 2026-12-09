@@ -28,7 +28,7 @@ class JoinChannelAction extends ChannelAction
         if (!$joined) {
             throw new HttpForbiddenException(
                 $this->request,
-                'You must be at least 18 years old to join this channel.'
+                'You must be a group member of at least 18 years old to join this channel.'
             );
         }
 

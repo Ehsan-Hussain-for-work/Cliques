@@ -87,10 +87,10 @@ class GroupModel implements GroupRepository
             $groupId = (int) $this->db->lastInsertId();
 
             // make creator = moderator
-            $query = 'INSERT INTO memberships
-            (user_id, group_id, channel_id, mod_status)
+            $query = 'INSERT INTO group_memberships
+            (user_id, group_id, mod_status)
             VALUES
-            (:user_id, :group_id, NULL, 1)';
+            (:user_id, :group_id, 1)';
 
             $sql = $this->db->prepare($query);
 
@@ -136,10 +136,9 @@ class GroupModel implements GroupRepository
     ): bool {
 
         $query = 'SELECT 1
-        FROM memberships
+        FROM group_memberships
         WHERE user_id = :user_id
         AND group_id = :group_id
-        AND channel_id IS NULL
         AND mod_status = 1
         AND leave_date IS NULL
         LIMIT 1';
@@ -212,10 +211,10 @@ class GroupModel implements GroupRepository
         }
 
         // Create or reactivate the membership.
-        $query = 'INSERT INTO memberships
-                (user_id, group_id, channel_id, mod_status)
+        $query = 'INSERT INTO group_memberships
+                (user_id, group_id, mod_status)
               VALUES
-                (:user_id, :group_id, NULL, 0)
+                (:user_id, :group_id, 0)
               ON DUPLICATE KEY UPDATE
                 join_date = UTC_TIMESTAMP(),
                 leave_date = NULL';
@@ -228,6 +227,85 @@ class GroupModel implements GroupRepository
         ]);
 
         return true;
+    }
+
+    public function leaveGroup(
+        int $userId,
+        int $groupId
+    ): bool {
+
+        try {
+
+            // Start a transaction.
+            $this->db->beginTransaction();
+
+            // Check whether the user is an active member of the group.
+            $query = 'SELECT user_id
+                  FROM group_memberships
+                  WHERE user_id = :user_id
+                  AND group_id = :group_id
+                  AND leave_date IS NULL';
+
+            $sql = $this->db->prepare($query);
+
+            $sql->execute([
+                'user_id' => $userId,
+                'group_id' => $groupId
+            ]);
+
+            $group = $sql->fetch(PDO::FETCH_ASSOC);
+
+            // Reject the user if not an active member.
+            if (!$group) {
+                $this->db->rollBack();
+                return false;
+            }
+
+            // Mark the group membership inactive.
+            $query = 'UPDATE group_memberships
+                  SET leave_date = UTC_TIMESTAMP()
+                  WHERE user_id = :user_id
+                  AND group_id = :group_id
+                  AND leave_date IS NULL';
+
+            $sql = $this->db->prepare($query);
+
+            $sql->execute([
+                'user_id' => $userId,
+                'group_id' => $groupId
+            ]);
+
+
+            // Make all user memberships in the group's channels inactive.
+            $query = 'UPDATE channel_memberships cm
+                  INNER JOIN channels c
+                  ON cm.channel_id = c.id
+                  SET cm.leave_date = UTC_TIMESTAMP()
+                  WHERE cm.user_id = :user_id
+                  AND c.group_id = :group_id
+                  AND cm.leave_date IS NULL';
+
+            $sql = $this->db->prepare($query);
+
+            $sql->execute([
+                'user_id' => $userId,
+                'group_id' => $groupId
+            ]);
+
+
+            // Save changes.
+            $this->db->commit();
+
+            return true;
+        } catch (\Throwable $e) {
+
+            // Undoes changes if something goes wrong.
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+
+            throw $e;
+        }
     }
 
     private function execute(string $sql, array $params): \PDOStatement

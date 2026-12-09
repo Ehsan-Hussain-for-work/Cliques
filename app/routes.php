@@ -16,12 +16,14 @@ use App\Application\Actions\Group\ListGroupsAction;
 use App\Application\Actions\Group\ViewGroupAction;
 use App\Application\Actions\Group\UpdateGroupAction;
 use App\Application\Actions\Group\JoinGroupAction;
+use App\Application\Actions\Group\LeaveGroupAction;
 use App\Application\Actions\Channel\RemoveChannelAction;
 use App\Application\Actions\Channel\AddChannelAction;
 use App\Application\Actions\Channel\ListChannelsAction;
 use App\Application\Actions\Channel\ViewChannelAction;
 use App\Application\Actions\Channel\UpdateChannelAction;
 use App\Application\Actions\Channel\JoinChannelAction;
+use App\Application\Actions\Channel\LeaveChannelAction;
 use App\Application\Actions\Message\RemoveMessageAction;
 use App\Application\Actions\Message\AddMessageAction;
 use App\Application\Actions\Message\ListMessagesAction;
@@ -75,6 +77,8 @@ return function (App $app) {
             ->add(AuthMiddleware::class);
         $group->post('/{id}/join', JoinGroupAction::class)
             ->add(AuthMiddleware::class);
+        $group->post('/{id}/leave', LeaveGroupAction::class)
+            ->add(AuthMiddleware::class);
         $group->put('/{id}', UpdateGroupAction::class)
             ->add(AuthMiddleware::class);
         $group->delete('/{id}', RemoveGroupAction::class)
@@ -88,6 +92,8 @@ return function (App $app) {
         $group->post('', AddChannelAction::class)
             ->add(AuthMiddleware::class);
         $group->post('/{id}/join', JoinChannelAction::class)
+            ->add(AuthMiddleware::class);
+        $group->post('/{id}/leave', LeaveChannelAction::class)
             ->add(AuthMiddleware::class);
         $group->put('/{id}', UpdateChannelAction::class)
             ->add(AuthMiddleware::class);

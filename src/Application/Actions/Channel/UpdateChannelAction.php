@@ -23,16 +23,16 @@ class UpdateChannelAction extends ChannelAction
         // Make sure the channel exists.
         $this->channelRepository->findIdChannel($channelId);
 
-        // Check moderator permissions.
-        // if (!$this->channelRepository->isMod(
-        //     $userId,
-        //     $channelId
-        // )) {
-        //     throw new HttpForbiddenException(
-        //         $this->request,
-        //         'Only a channel moderator can edit the channel.'
-        //     );
-        // }
+        //Check moderator permissions.
+        if (!$this->channelRepository->isMod(
+            $userId,
+            $channelId
+        )) {
+            throw new HttpForbiddenException(
+                $this->request,
+                'Only a channel moderator can edit the channel.'
+            );
+        }
 
         // Retrieve submitted data.
         $data = (array) $this->getFormData();
