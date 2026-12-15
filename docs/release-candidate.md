@@ -3,8 +3,8 @@
 ## 1. Release Candidate Identification
 
 * **Repository:** `cliques-lia`
-* **Commit Hash:** `07bfafd359cecd13ad8ba09364dae4adaaecf05e`
-* **Branch / Tag:** `checlist-item3` (QA candidate branch)
+* **Commit Hash:** `6bbb4d14926654eef5b1ed6c022887c295d2386b`
+* **Branch / Tag:** `main` 
 * **Runtime Requirements:** PHP `^7.4 || ^8.0` with `ext-json` enabled, Composer 2.x
 
 ## 2. Installation
@@ -14,7 +14,7 @@ Clone the repository, check out the exact release candidate commit, and install 
 ```bash
 git clone https://github.com/Ehsan-Hussain-for-work/Cliques cliques-lia
 cd cliques-lia
-git checkout 07bfafd359cecd13ad8ba09364dae4adaaecf05e
+git checkout 6bbb4d14926654eef5b1ed6c022887c295d2386b
 composer install --no-dev --optimize-autoloader
 ```
 

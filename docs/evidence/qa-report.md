@@ -54,10 +54,6 @@ Automated tests currently validate PHP objects and JSON action payloads. JSON/XM
 - Database-row verification remains pending for Postman and relational integration testing.
 - Authorization findings remain pending teammate implementation/evidence.
 
-## Peer QA feedback
-
-Not yet available. Peer reviewer, date, findings, and sign-off must be added after class peer QA.
-
 ## Unexecuted cases and limits
 
 - Live API Ninjas success/failure calls.
@@ -81,7 +77,5 @@ Automated moderation unit/action coverage and stale-test cleanup provide useful 
 - `docs/evidence/validation.md`
 - API Ninjas terms and provider response behavior must be reviewed by the team.
 - AI assistance was used to organize tests and reports; every result must be verified against the exact candidate and database state.
-
-Do not convert an unrun case into a pass or erase the original failed result.
 
 © Pravish Sainath 2026
