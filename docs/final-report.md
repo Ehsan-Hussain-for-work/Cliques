@@ -24,22 +24,29 @@ This was the deliverable where we had to finish everything that was missing from
 We decided to structure most of the data to not store any backups, to prevent overloading the database. We tried to kee the API lightweight, by actually deleting accounts, instead of simply deactivating them. We also wanted to keep the API simple, so the one who creates a chatroom is the only one who has administrative powers over what happens inside, wether it is to delete a message, create a new channel or to kick out a user from the chat. Only a registered account with no suspicion can create a new chatroom to prevent them from dragging innocent accounts into a sort of dangerous chatroom. We also decided that any account with suspicion will have their account publicly marked, so anyone can tell that the account has questionable activity, while allowing the user of the account in question to know why they are missing certain functionality with our API.
 
 ## Resources, HTTP contract and relational model
-ALAN
+
+Our API contracts define what each endpoint provides and the parameters required to get a given result, except where private information is involved, in which case the API returns generic responses to prevent data exposure.
+
+Our chat service can be summarized as groups of users sending messages and divided by the purposes of a channel. This summary leads naturally to the following resources: `groups`, `users`, `messages`, `channels`. The database contains all of those resources as entities with the addition of fields necessary for admin management. On top of that, we have connective tables linking users to groups as their relationship is many-to-many.
 
 ## Representations, negotiation, errors and logging
+
 We did not develop a front-end representation of our API, because we wanted to prioritize the functionality. The information that is inputted and outputted to the API can be formatted as YAML, XML and JSON, as long as it is declared in the request header, because, any other format or undeclared formats will result in a specifically programmed error message. Every account, group, channel and message details, such as creation, edit or deletion, will be logged in the Cliques database.
 
 ## Composite service, dependencies and consumer
-ALAN
+
+Because we chose to allow both minors and adults to access our chat service, we sought a way to help moderate channels in our non-adult groups. This naturally led us to a censoring service and of those available, we chose API Ninjas' profanity filter for its well-defined contract and its responses contained the fields we sought. Because it runs on all channels that don't have an adult gate, it was a necessary dependency for accessing messages within those.
 
 ## Authentication, authorization and integrity
 Most actions are verified by the account submitting the request. An account does not have the authority to alter any information on behalf of another account, as any attempt will result in a programmed error message. A user can only log into an account by inputting the proper unique email and password to an account that is stored in the database, as it generates a unique Opaque bearer token to the specific account that is also stored in the database. With most request, the header needs to include the bearer token, so the API knows which account is making the request and does not mix up the requests.
 
 ## QA findings, corrections and residual risks
-ALAN
+
+Tests show a number of possible improvements as well as where our service comports with industry standards. One of the previous improvements we had made was cleaning up stale Slim framework user tests. As of 2026-12-14, there are many residual risks remaining such as the absence of a test verifying whether an unauthorized request can still modify the database.
 
 ## Deployment, reproducibility and final release identifier
-ALAN
+
+The steps to reproduce the project set up are extensively noted within the release-candidate.md file found in this very folder. Our deployed build fails to satisfy all project parameters outlined by the scope given to us within the course, but is being submitted nevertheless to showcase our capabilities at the time of the project. The deployed build exists on the `main` branch and is identified by commit `6bbb4d14926654eef5b1ed6c022887c295d2386b`. 
 
 ## Individual contributions with review/evidence links
 ### Ehsan Hussain
@@ -48,7 +55,7 @@ Assisted Alan at the start with small contributions, but lead the team towards t
 Key elements worked on:
 - Database implementation
 - Front-end design
-- GET request functionality 
+- GET request functionality
 - POST request functionality
 - PUT request functionality
 - DELETE request functionality
@@ -74,7 +81,7 @@ Key elements worked on:
 - User report
 - Final report
 
-GitHub branches: 
+GitHub branches:
 - https://github.com/Ehsan-Hussain-for-work/Cliques/tree/last-point-release-deploy
 - https://github.com/Ehsan-Hussain-for-work/Cliques/tree/checlist-item3
 
@@ -87,12 +94,11 @@ Among the various problems, we learned:
 - How to implement a composite service.
 
 ## External references, licenses and AI-use disclosure
-Some external references include the class lab documents, the provided website (https://511va.pages.dev/) templates, the composite service website ( ALAN ) and any web search included AI summarized information.
+Some external references include the class lab documents, the provided website (https://511va.pages.dev/) templates, the composite service website (api-ninjas.com/api/profanityfilter) and any web search included AI summarized information.
 
-Artificial Intelligence was used in the even of bug fixing and in searching for industry standards for certain code-based implementations.
+Artificial Intelligence was used for bug fixing and in searching for industry standards for certain code-based implementations.
 
-The composite service license falls under [ ALAN ]
+The composite service terms of service are outline at [API Ninjas' Terms of Service page](https://api-ninjas.com/tos).
 The API developed falls under the MIT license.
-
 
 © Pravish Sainath 2026
